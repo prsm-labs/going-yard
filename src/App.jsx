@@ -4,7 +4,8 @@ import { createRoot } from "react-dom/client";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import PrismPicks, { PrismPicksRecord } from "./PrismPicks.jsx";
-import OffseasonNotice, { isOffseason } from "./Offseason.jsx"; // 2026-10-29 offseason banner + notice; no PRISM Picks in the offseason
+import OffseasonNotice, { isOffseason } from "./Offseason.jsx";
+import { BankrollGuide, CalcDisclaimer } from "./OddsCalc.jsx"; // 2026-11-13 (user): 📘 bankroll basics + disclaimer in the 🧮 slideout // 2026-10-29 offseason banner + notice; no PRISM Picks in the offseason
 import ViewPicker, { ViewSelect, Responsive } from "./ViewPicker.jsx";  // 2026-10-28 phone dropdown for view rows  // 2026-10-27 💎 PRISM Picks card (Cheat Sheet)
 // 2026-10-28 big-screen zoom (index.css --z): pop-ups measured in window pixels are placed in page pixels
 const pageZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
@@ -11986,7 +11987,7 @@ function OddsCalculatorSlideout({ onClose }) {
               <span style={lblStyle}>Bankroll ({sym})</span>
               <div style={{display:'flex',gap:8,alignItems:'center'}}>
                 <input value={bankroll} onChange={e=>handleBankroll(e.target.value)}
-                  placeholder="e.g. 1000" type="number" min="0" style={inpStyle}/>
+                  placeholder="e.g. 300" type="number" min="0" style={inpStyle}/>
               </div>
             </div>
             <div style={{marginBottom:14}}>
@@ -12003,7 +12004,7 @@ function OddsCalculatorSlideout({ onClose }) {
                 </div>
               </div>
               <input value={unitSize} onChange={e=>handleUnitSize(e.target.value)}
-                placeholder="e.g. 30" type="number" min="0" style={{...inpStyle,flex:'unset',width:'100%',boxSizing:'border-box'}}/>
+                placeholder="e.g. 9" type="number" min="0" style={{...inpStyle,flex:'unset',width:'100%',boxSizing:'border-box'}}/>
             </div>
 
             {/* ── Pick Number ── */}
@@ -12084,7 +12085,7 @@ function OddsCalculatorSlideout({ onClose }) {
               <span style={lblStyle}>Bankroll ({sym})</span>
               <div style={{display:'flex',gap:8,alignItems:'center'}}>
                 <input value={bankroll} onChange={e=>handleBankroll(e.target.value)}
-                  placeholder="e.g. 1000" type="number" min="0" style={inpStyle}/>
+                  placeholder="e.g. 300" type="number" min="0" style={inpStyle}/>
               </div>
             </div>
             <div style={{marginBottom:14}}>
@@ -12101,7 +12102,7 @@ function OddsCalculatorSlideout({ onClose }) {
                 </div>
               </div>
               <input value={unitSize} onChange={e=>handleUnitSize(e.target.value)}
-                placeholder="e.g. 30" type="number" min="0" style={{...inpStyle,flex:'unset',width:'100%',boxSizing:'border-box'}}/>
+                placeholder="e.g. 9" type="number" min="0" style={{...inpStyle,flex:'unset',width:'100%',boxSizing:'border-box'}}/>
             </div>
           </>
         ) : (
@@ -12109,7 +12110,7 @@ function OddsCalculatorSlideout({ onClose }) {
             <div style={{marginBottom:14}}>
               <span style={lblStyle}>Unit Size ({sym})</span>
               <input value={unitSize} onChange={e=>{ setUnitSize(e.target.value); setResult(null); }}
-                placeholder="e.g. 30" type="number" min="0"
+                placeholder="e.g. 9" type="number" min="0"
                 style={{...inpStyle,flex:'unset',width:'100%',boxSizing:'border-box'}}/>
             </div>
             <div style={{marginBottom:14}}>
@@ -12314,6 +12315,7 @@ function OddsCalculatorSlideout({ onClose }) {
             )}
           </>
         )}
+        <div style={{marginTop:18}}><BankrollGuide bankroll={bankroll} rate={unitRate} ccy={currency}/><CalcDisclaimer/></div>
       </div>
     </div>
   </>;
@@ -12371,7 +12373,7 @@ function YardPicksFeedTab() {
       {showYPHelp && <HelpSlideout title="🧾 Yard Picks Guide" onClose={()=>setShowYPHelp(false)} items={[
         ['What is Yard Picks?', "The Going Yard official daily picks feed — curated HR prop picks posted each morning by the PRISM Labs team. Sourced from the engine's top signals each day."],
         ['Pick cards', "Each card shows the batter, pitcher matchup, Yard Score, signal flags, odds, and the reasoning behind the pick. Newest picks appear at the top."],
-        ['🧮 Odds Calculator', "Tap the calculator button to open the Odds Calculator slideout. Three modes: Manual (enter odds + stake for payout), Suggested (unit-fraction stake sized by signal strength), and Parlay (2–5 legs, straight parlay by default, with an optional Round Robin combo breakdown — suggested stakes are bankroll-capped so extreme odds never suggest betting more than your full bankroll). Enter odds in American or decimal format."],
+        ['🧮 Odds Calculator', "Tap the calculator button to open the Odds Calculator slideout. Three modes: Manual (enter odds + stake for payout), Suggested (unit-fraction stake sized from the odds: about 1 unit of profit), and Parlay (2–5 legs, straight parlay by default, with an optional Round Robin combo breakdown — suggested stakes are bankroll-capped so extreme odds never suggest betting more than your full bankroll). Enter odds in American or decimal format."],
         ['Load more', 'Picks load 25 at a time. Tap Load More at the bottom to fetch older picks from the archive.'],
         ['Refresh', 'Tap the refresh button to pull the latest picks without reloading the page.'],
       ]}/>}
@@ -22525,7 +22527,7 @@ function MatchupEngineTab() {
       ['⚡ Key Matchups', "Today's top batter vs pitcher matchups ranked by Yard Score and signal count. Each card shows pitcher grade, Boom score, key Statcast signals, and lineup confirmation. Tap any card to open the full batter slideout."],
       ['📋 All Matchups', "Every scheduled confirmed batter with full stats, grades, and Yard Score V2. Horizontally scrollable. Sort any column, filter by pitcher grade, batter grade, confirmed status, handedness, and more. CSV export available."],
       ['📜 BvP History', "Head-to-head career at-bat history between a specific batter and pitcher. See results by pitch type, contact quality, and outcomes."],
-      ['🧮 Odds Calculator', "Slideout calculator for HR, hits, and TB prop bets. Manual mode: enter your odds and stake for payout. Suggested mode: the engine recommends a unit-fraction stake based on signal strength. Parlay mode: 2–5 legs, straight parlay plus an optional Round Robin combo breakdown, with bankroll-capped suggested stakes. Supports multiple currencies."],
+      ['🧮 Odds Calculator', "Slideout calculator for HR, hits, and TB prop bets. Manual mode: enter your odds and stake for payout. Suggested mode: a unit-fraction stake sized from the odds (about 1 unit of profit). Parlay mode: 2–5 legs, straight parlay plus an optional Round Robin combo breakdown, with bankroll-capped suggested stakes. Supports multiple currencies."],
       ['Yard Score 🎯', "Going Yard's HR probability score (0–99). Higher = stronger alignment of contact quality, matchup, park, weather, and recent form. Not a guarantee — a signal composite."],
       ['Pitcher Grades', "🎯 Target = most favorable to homer off · 💥 Hittable = solid spot · 🤔 Average = neutral · ⚠️ Tough = difficult · ‼️ Elite = avoid. Based on HR/9, wOBA allowed, and zone vulnerability."],
       ['Batter Grades', "A+ = 6–8 signal flags (live tracker: 18.8% HR rate) · A = 4–5 (17.5%) · B = 2–3 (12.8%) · C = 1 (12.1%) · D = 0 (9.8%). Signals include LA lock, bat speed peak, pitch convergence, platoon match, close calls, and zone fit."],
