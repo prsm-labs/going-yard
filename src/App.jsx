@@ -5837,7 +5837,7 @@ function XRow({b}) {
                   color:"var(--muted)",fontFamily:"'DM Mono',monospace",
                   textTransform:"uppercase",letterSpacing:.5,whiteSpace:"nowrap"}}>{h}</th>
               ))}
-            <th style={{padding:"4px 8px",textAlign:"right",whiteSpace:"nowrap",fontFamily:"'DM Mono',monospace",fontSize:9,color:"var(--muted)",cursor:"default"}}>HR Odds</th></tr>
+            </tr>
           </thead>
           <tbody>
             {(b.atBats||[]).map((ab,i)=>{
@@ -10012,6 +10012,7 @@ function subscribeHROdds(fn) { HR_ODDS_LISTENERS.add(fn); return () => HR_ODDS_L
 function notifyHROddsListeners() { HR_ODDS_LISTENERS.forEach(fn => fn(Date.now())); }
 
 async function fetchHROdds(force = false) {
+  if (true) return; // 2026-11-29 (user): sportsbook HR odds hidden app-wide; the /api/odds cron is off
   if (!force && Date.now() - HR_ODDS_TS < HR_ODDS_TTL) return;
   try {
     const r = await fetch('/api/odds?type=props', { signal: AbortSignal.timeout(10000) });
@@ -14956,7 +14957,6 @@ function SimLabView({ data }) {
                     {label:'📊 Sim TB',      minV:minSimTB,   setMin:setMinSimTB,   maxV:null,       setMax:null,          phMin:'1.5',phMax:null},
                     {label:'📈 Hit %',       minV:minHitPct,  setMin:setMinHitPct,  maxV:null,       setMax:null,          phMin:'25', phMax:null},
                     {label:'🔥 L7 ISO',      minV:minL7Iso,   setMin:setMinL7Iso,   maxV:null,       setMax:null,          phMin:'.200',phMax:null},
-                    {label:'📉 Odds %',      minV:minOdds,    setMin:setMinOdds,    maxV:null,       setMax:null,          phMin:'8',  phMax:null},
                   ].map(({label,minV,setMin,maxV,setMax,phMin,phMax})=>{
                     const active=!!(minV||(maxV||''));
                     return(
@@ -15232,7 +15232,6 @@ function SimLabView({ data }) {
                     { label: 'xwOBA',    key: 'season_xwoba' },
                     { label: 'Grade',    key: null },
                     { label: '💣',       key: 'meatball_matchup_score' },
-                    { label: 'HR Odds',  key: 'hr_odds_implied' },
                   ].map(col => (
                     <th key={col.colKey||col.key||String(col.label)}
                       title={col.title || ''}
@@ -15633,9 +15632,6 @@ function SimLabView({ data }) {
                           const col = ms >= 0.15 ? 'var(--c-danger)' : ms >= 0.08 ? 'var(--accent2)' : 'var(--green)';
                           return <span style={{ fontFamily:"'DM Mono',monospace", fontSize:10, color:col, fontWeight:700 }}>{(ms*100).toFixed(1)}%</span>;
                         })() : <span style={{ fontFamily:"'DM Mono',monospace", fontSize:10, color:'rgba(255,255,255,.2)' }}>—</span>}
-                      </td>
-                      <td style={{textAlign:'center',padding:'3px 4px'}}>
-                        <HROddsCell pid={parseInt(b.batter_id)||0}/>
                       </td>
                     </tr>
                   );
@@ -16909,7 +16905,6 @@ function BvPHistoryTab({ data }) {
     {key:'avg',  label:'AVG', align:'right', render:r=>r.pa>0?<span style={{color:parseFloat(r.avg)>=.300?'var(--green)':parseFloat(r.avg)<=.200?'var(--accent)':'var(--text)',fontWeight:600}}>{r.avg}</span>:'—'},
     {key:'obp',  label:'OBP', align:'right', render:r=>r.pa>0?<span style={{color:parseFloat(r.obp)>=.370?'var(--green)':'var(--text)'}}>{r.obp}</span>:'—'},
     {key:'slg',  label:'SLG', align:'right', render:r=>r.pa>0?<span style={{color:parseFloat(r.slg)>=.500?'var(--green)':'var(--text)'}}>{r.slg}</span>:'—'},
-    {key:'hrOdds',label:'HR Odds',align:'right',render:r=><HROddsCell pid={r.batterId}/>},
   ];
 
   const noPA = filtered.filter(r => (r.pa||0) === 0).length;
@@ -17664,7 +17659,6 @@ function BatterLeaderboard() {
           {v!=null ? v.toFixed(1) : '—'}
         </span>;
       }},
-    { key:'hrOdds',label:'HR Odds', render: p => <HROddsCell pid={p.pid||p.id}/> },
   ];
 
   const SortIcon = ({col}) => sortCol===col
